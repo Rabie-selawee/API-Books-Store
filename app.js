@@ -2,9 +2,12 @@ const express=require('express');//console.log(express());
 const logger=require('./middleWare/logger');
 //const userRouter=require('./route/user'); قديم
 const {connectDB}=require("./config/db");
+const path=require('path');
+const helmet=require('helmet');
+const cors=require('cors');
+
 //dotenv and connect
 connectDB();
-
 
 
 
@@ -13,14 +16,25 @@ app.use(express.json());            //apply middlewares express().json تحول 
 // app.use for apply middlewares(post) 
 app.use(logger);
 
+//helmet
+app.use(helmet());// امان واضافه على هيدرز الريسبونس
+//cors
+app.use(cors());// ليستفيد رياكت من api ,or app.use(cors({origin:"http://localhost:3000"})) or app.use(cors({origin:"*"}));
+
+
+//set engine
+app.set('view engine', 'ejs');
+app.use(express.urlencoded({extended: false}));
+app.use(express.static(path.join(__dirname,'images')));
 
 //routes
 
-
+app.use('/password',require('./route/password'));
 app.use('/api/books',require('./route/books'));//urlثابت ,file route
 app.use('/api/auther',require('./route/auther'));
 app.use('/api/auth',require('./route/auth'));
 app.use('/api/user',require('./route/user'));
+app.use('/api/upload',require('./route/upload'));
 
 
 
